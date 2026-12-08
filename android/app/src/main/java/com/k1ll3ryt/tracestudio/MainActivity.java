@@ -28,7 +28,6 @@ import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.hardware.camera2.CaptureRequest;
-import android.util.Size;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -51,7 +50,7 @@ public class MainActivity extends ComponentActivity {
         previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         previewView.setVisibility(View.GONE);
-        root.addView(previewView,new FrameLayout.LayoutParams(1,1));
+        root.addView(previewView,new FrameLayout.LayoutParams(-1,-1));
         web=new WebView(this);
         web.setLayerType(View.LAYER_TYPE_HARDWARE,null);
         web.setBackgroundColor(Color.TRANSPARENT);
@@ -90,7 +89,7 @@ public class MainActivity extends ComponentActivity {
             try {
                 cameraProvider=future.get();
                 CameraSelector selector=new CameraSelector.Builder().requireLensFacing(frontCamera?CameraSelector.LENS_FACING_FRONT:CameraSelector.LENS_FACING_BACK).build();
-                Preview.Builder builder=new Preview.Builder().setTargetResolution(new Size(1920,1080));
+                Preview.Builder builder=new Preview.Builder();
                 Camera2Interop.Extender<Preview> ext=new Camera2Interop.Extender<>(builder);
                 ext.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
                 ext.setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_ON);
@@ -101,7 +100,6 @@ public class MainActivity extends ComponentActivity {
                 camera=cameraProvider.bindToLifecycle(this,selector,preview);
                 previewView.setVisibility(View.VISIBLE);
                 torchOn=false;
-                syncNativePreviewBounds();
                 notifyPage(true,frontCamera?"Przedni aparat aktywny":"Tylny aparat aktywny · autofokus i redukcja szumu");
             } catch(Exception e){
                 camera=null; previewView.setVisibility(View.GONE);
@@ -116,18 +114,9 @@ public class MainActivity extends ComponentActivity {
     private void notifyPage(boolean active,String message){
         if(web!=null)web.post(()->web.evaluateJavascript("window.onNativeCameraState&&window.onNativeCameraState("+active+",\""+message.replace("\\","\\\\").replace("\"","\\\"")+"\")",null));
     }
-    private void syncNativePreviewBounds(){
-        if(web==null||previewView==null)return;
-        web.post(()->web.evaluateJavascript("(function(){var e=document.getElementById('stage');if(!e)return;var r=e.getBoundingClientRect();if(window.AndroidBridge)AndroidBridge.updatePreviewBounds(r.left,r.top,r.width,r.height)})()",null));
-    }
 
     private class AndroidBridge {
         @JavascriptInterface public void startCamera(boolean front){runOnUiThread(()->{frontCamera=front;startNativeCamera();});}
-        @JavascriptInterface public void updatePreviewBounds(float x,float y,float width,float height){runOnUiThread(()->{
-            if(previewView==null)return; float d=getResources().getDisplayMetrics().density*web.getScale();
-            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.max(1,(int)(width*d)),Math.max(1,(int)(height*d)));
-            lp.leftMargin=(int)(x*d); lp.topMargin=(int)(y*d); previewView.setLayoutParams(lp);
-        });}
         @JavascriptInterface public boolean setTorch(boolean enabled){
             if(camera==null||!camera.getCameraInfo().hasFlashUnit())return false;
             runOnUiThread(()->camera.getCameraControl().enableTorch(enabled)); torchOn=enabled; return true;
@@ -145,8 +134,8 @@ public class MainActivity extends ComponentActivity {
         }
     }
     @Override protected void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);if(code==FILE_PICKER&&fileCallback!=null){Uri[] uris=WebChromeClient.FileChooserParams.parseResult(result,data);fileCallback.onReceiveValue(uris);fileCallback=null;}}
-    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus&&immersive)applyImmersiveMode(true);if(hasFocus)syncNativePreviewBounds();}
-    private void applyImmersiveMode(boolean enabled){immersive=enabled;int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE;if(enabled)flags|=View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;getWindow().getDecorView().setSystemUiVisibility(flags);syncNativePreviewBounds();}
+    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus&&immersive)applyImmersiveMode(true);}
+    private void applyImmersiveMode(boolean enabled){immersive=enabled;int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE;if(enabled)flags|=View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;getWindow().getDecorView().setSystemUiVisibility(flags);}
     @Override public void onBackPressed(){if(immersive){applyImmersiveMode(false);if(web!=null)web.evaluateJavascript("window.setFullscreenMode&&window.setFullscreenMode(false)",null);return;}if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){stopNativeCamera();if(fileCallback!=null)fileCallback.onReceiveValue(null);if(web!=null)web.destroy();super.onDestroy();}
 }
