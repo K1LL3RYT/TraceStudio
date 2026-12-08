@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         cameraManager=(CameraManager)getSystemService(CAMERA_SERVICE);
-        web=new WebView(this); web.setBackgroundColor(0xff11131a);
+        web=new WebView(this); web.setLayerType(View.LAYER_TYPE_HARDWARE,null); web.setBackgroundColor(0xff11131a);
         WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false); settings.setAllowFileAccess(true);
         settings.setLoadWithOverviewMode(true); settings.setUseWideViewPort(true);
