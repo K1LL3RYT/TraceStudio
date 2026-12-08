@@ -1,14 +1,12 @@
 # Trace Studio
 
-Polska aplikacja PWA do odrysowywania obrazów z aparatem telefonu.
+PWA oraz natywna obudowa Android APK (WebView).
 
-## Uruchomienie lokalne
-Otwórz `index.html` przez hosting HTTPS (np. GitHub Pages). Dostęp do aparatu wymaga HTTPS i zgody użytkownika.
+## APK
+Każdy push zmieniający `android/**` uruchamia GitHub Actions. Gotowy plik APK pojawi się w zakładce Actions jako artefakt `Trace-Studio-APK`.
 
-## Funkcje
-- Podgląd aparatu przedniego/tylnego
-- Nakładanie obrazu z galerii i regulacja przezroczystości
-- Przesuwanie, powiększanie, obracanie gestami
-- Odbicie lustrzane, blokada, reset
-- Latarka (jeśli wspierana przez przeglądarkę i aparat)
-- Pełny ekran, zapisywanie ustawień, tryb offline PWA
+Aplikacja ładuje stronę HTTPS: https://k1ll3ryt.github.io/TraceStudio/
+
+## Budowa lokalna
+Wymagane JDK 17 i Gradle 8.9+:
+`cd android && gradle assembleDebug`
