@@ -53,44 +53,78 @@ languageSelect.onchange=()=>{localStorage.setItem('traceStudioLanguage',language
 
 function render(){overlay.style.opacity=state.opacity;overlay.style.transform=`translate(${state.x}px,${state.y}px) scale(${state.zoom*flipX},${state.zoom}) rotate(${state.rotation}deg)`;$('opacity').value=Math.round(state.opacity*100);$('opacityVal').textContent=Math.round(state.opacity*100)+'%';$('zoom').value=Math.round(state.zoom*100);$('zoomVal').textContent=Math.round(state.zoom*100)+'%';$('rotate').value=state.rotation;$('rotateVal').textContent=Math.round(state.rotation)+'°'}
 const carLibrary=[
-['BMW','M3 E92','front'],['BMW','M3 E92','rear'],['BMW','M3 E92','side'],['BMW','M4 Coupe','three'],
-['Subaru','Impreza WRX STI','front'],['Subaru','Impreza WRX STI','side'],['Toyota','Supra MK4','three'],['Toyota','GR Supra','rear'],
+['BMW','M3 E92','front'],['BMW','M3 E92','rear'],['BMW','M3 E92','side'],['BMW','M3 E92','three'],['BMW','M4 F82','front'],['BMW','M4 F82','rear'],['BMW','M4 F82','side'],['BMW','M4 F82','three'],
+['Subaru','Impreza WRX STI GD','front'],['Subaru','Impreza WRX STI GD','rear'],['Subaru','Impreza WRX STI GD','side'],['Subaru','Impreza WRX STI GD','three'],['Toyota','Supra MK4','three'],['Toyota','GR Supra','rear'],
 ['Nissan','Skyline R34','rear'],['Nissan','GT-R R35','front'],['Porsche','911 Carrera','side'],['Porsche','911 Turbo','three'],
 ['Audi','RS6 Avant','front'],['Audi','R8','side'],['Mercedes','AMG C63','rear'],['Mercedes','AMG GT','three'],
 ['Honda','Civic Type R','front'],['Honda','NSX','side'],['Mazda','RX-7','three'],['Mazda','MX-5','rear'],
 ['Mitsubishi','Lancer Evolution IX','front'],['Mitsubishi','Lancer Evolution X','side'],['Ford','Mustang GT','three'],['Ford','Focus RS','rear'],
 ['Volkswagen','Golf GTI','front'],['Volkswagen','Scirocco','side'],['Chevrolet','Camaro SS','three'],['Chevrolet','Corvette C8','rear'],
 ['Lamborghini','Huracan','front'],['Lamborghini','Aventador','side'],['Ferrari','488 GTB','three'],['Ferrari','F40','rear'],
-['Dodge','Challenger','front'],['Volvo','S60 Polestar','side'],['Renault','Clio RS','three'],['Peugeot','208 GTI','rear']
+['Dodge','Challenger','front'],['Volvo','S60 Polestar','side'],['Renault','Clio III','front'],['Renault','Clio III','rear'],['Renault','Clio III','side'],['Renault','Clio III','three'],['Peugeot','208 GTI','rear']
 ];
 let viewNames={front:'Przód',rear:'Tył',side:'Bok',three:'3/4'};
-function carDrawing(view,seed){
- const shift=(seed%5)*3;
+function carDrawing(view,seed,brand='',model=''){
+ const k=(brand+' '+model).toLowerCase(), e=k.includes('e92'), f=k.includes('f82'), s=k.includes('subaru'), c=k.includes('clio');
  let body='',glass='',details='';
  if(view==='front'){
- body=`<path d="M65 150 L82 90 Q95 70 130 62 L270 62 Q305 70 318 90 L335 150 L330 205 Q325 220 305 220 L95 220 Q75 220 70 205Z"/><path d="M90 148 L110 91 Q120 78 145 77 L255 77 Q280 78 290 91 L310 148Z"/>`;
- glass=`<path d="M110 91 L145 77 L255 77 L290 91 L310 148 L90 148Z"/>`;
- details=`<path d="M75 160 L130 151 L140 180 L78 185Z M325 160 L270 151 L260 180 L322 185Z"/><path d="M178 157 L222 157 L228 193 L172 193Z"/><path d="M90 198 Q200 210 310 198 M150 220 L145 230 M250 220 L255 230"/><circle cx="105" cy="169" r="9"/><circle cx="295" cy="169" r="9"/>`;
+  if(e||f){
+   body=e?'<path d="M45 178 L58 128 Q75 91 120 78 Q200 55 280 78 Q325 91 342 128 L355 178 L344 218 Q200 235 56 218Z"/>':'<path d="M32 180 L48 126 Q68 86 112 72 Q200 48 288 72 Q332 86 352 126 L368 180 L352 222 Q200 240 48 222Z"/>';
+   glass='<path d="M98 123 Q115 82 153 77 L247 77 Q285 82 302 123Z"/>';
+   details='<path d="M58 143 L119 134 L111 177 L54 180Z M342 143 L281 134 L289 177 L346 180Z M174 145 Q185 138 197 143 L197 190 L174 190Z M204 143 Q216 138 226 145 L226 190 L204 190Z M174 145 L197 145 M204 145 L226 145 M60 197 Q200 213 340 197"/><circle cx="91" cy="153" r="13"/><circle cx="309" cy="153" r="13"/>';
+  }else if(s){
+   body='<path d="M42 180 L54 126 Q72 90 116 78 L284 78 Q328 90 346 126 L358 180 L346 220 Q200 236 54 220Z"/>';
+   glass='<path d="M92 123 Q112 84 151 82 L249 82 Q288 84 308 123Z"/>';
+   details='<path d="M57 142 L121 135 L111 180 L51 181Z M343 142 L279 135 L289 180 L349 181Z M176 146 L224 146 L230 194 L170 194Z M170 64 L183 56 L217 56 L230 64 L226 76 L174 76Z"/><circle cx="88" cy="155" r="9"/><circle cx="312" cy="155" r="9"/>';
+  }else{
+   body='<path d="M64 186 L70 137 Q85 99 126 88 Q200 68 274 88 Q315 99 330 137 L336 186 L326 220 Q200 233 74 220Z"/>';
+   glass='<path d="M110 130 Q126 94 158 91 L242 91 Q274 94 290 130Z"/>';
+   details='<path d="M77 148 Q102 130 131 140 L124 179 L75 180Z M323 148 Q298 130 269 140 L276 179 L325 180Z M178 155 L222 155 L228 193 L172 193Z M90 199 Q200 211 310 199"/>';
+  }
  }else if(view==='rear'){
- body=`<path d="M65 150 L82 90 Q95 70 130 62 L270 62 Q305 70 318 90 L335 150 L330 205 Q325 220 305 220 L95 220 Q75 220 70 205Z"/><path d="M90 148 L110 91 Q120 78 145 77 L255 77 Q280 78 290 91 L310 148Z"/>`;
- glass=`<path d="M110 91 L145 77 L255 77 L290 91 L310 148 L90 148Z"/>`;
- details=`<path d="M78 158 L140 153 L135 180 L78 185Z M322 158 L260 153 L265 180 L322 185Z"/><path d="M145 190 L255 190 L260 205 L140 205Z"/><path d="M85 210 Q200 220 315 210 M125 62 L130 50 L270 50 L275 62"/><rect x="170" y="193" width="60" height="12" rx="2"/>`;
+  body=(e||f)?'<path d="M38 178 L53 126 Q73 88 116 76 L284 76 Q327 88 347 126 L362 178 L348 220 Q200 238 52 220Z"/>':s?'<path d="M42 180 L54 126 Q72 90 116 78 L284 78 Q328 90 346 126 L358 180 L346 220 Q200 236 54 220Z"/>':'<path d="M64 186 L70 137 Q85 99 126 88 L274 88 Q315 99 330 137 L336 186 L326 220 Q200 233 74 220Z"/>';
+  glass=(e||f)?'<path d="M98 123 Q115 82 153 77 L247 77 Q285 82 302 123Z"/>':s?'<path d="M92 123 Q112 84 151 82 L249 82 Q288 84 308 123Z"/>':'<path d="M110 130 Q126 94 158 91 L242 91 Q274 94 290 130Z"/>';
+  details='<path d="M58 150 L123 141 L115 181 L55 182Z M342 150 L277 141 L285 181 L345 182Z M130 191 L270 191 L260 211 L140 211Z M178 190 L222 190 L222 207 L178 207Z M70 207 Q200 224 330 207"/>';
+  if(s)details+='<path d="M140 70 L260 70 L278 82 L122 82Z"/>';
+  if(c)details+='<path d="M140 78 L260 78 L270 91 L130 91Z"/>';
  }else if(view==='side'){
- body=`<path d="M40 172 L55 140 L95 128 L135 82 Q150 68 180 68 L260 68 Q286 70 306 105 L345 132 L365 165 L360 190 L330 195 Q325 165 300 165 Q275 165 270 195 L125 195 Q120 165 95 165 Q70 165 65 195 L45 190Z"/>`;
- glass=`<path d="M112 125 L148 84 Q158 78 180 78 L205 78 L205 125Z M215 78 L258 78 Q278 82 293 125 L215 125Z"/>`;
- details=`<path d="M205 78 L205 155 M215 78 L215 155 M55 140 L345 140 M135 155 L260 155"/><circle cx="95" cy="185" r="27"/><circle cx="95" cy="185" r="13"/><circle cx="300" cy="185" r="27"/><circle cx="300" cy="185" r="13"/><path d="M46 162 L62 160 M350 150 L365 155"/>`;
+  if(e||f){
+   body='<path d="M25 181 L42 148 L82 137 L126 98 Q145 75 182 75 L260 75 Q294 77 316 112 L355 139 L375 171 L369 198 L333 202 Q328 165 300 165 Q272 165 267 202 L118 202 Q113 165 85 165 Q57 165 52 202 L29 198Z"/>';
+   glass='<path d="M104 132 L143 91 Q155 84 182 84 L211 84 L211 132Z M222 84 L258 84 Q282 88 303 132 L222 132Z"/>';
+   details='<path d="M211 84 L211 158 M222 84 L222 158 M43 151 L355 151 M126 163 L267 163"/>';
+  }else if(s){
+   body='<path d="M22 182 L40 145 L82 133 L122 92 Q139 75 178 75 L264 75 Q296 77 316 112 L355 140 L375 171 L368 200 L333 203 Q328 165 300 165 Q272 165 267 203 L118 203 Q113 165 85 165 Q57 165 52 203 L27 199Z"/>';
+   glass='<path d="M100 130 L139 88 Q151 82 179 82 L210 82 L210 130Z M221 82 L262 82 Q286 86 304 130 L221 130Z"/>';
+   details='<path d="M210 82 L210 158 M221 82 L221 158 M40 151 L356 151 M125 164 L268 164 M146 80 L154 68 L249 68 L264 80"/>';
+  }else{
+   body='<path d="M38 184 L49 145 L88 131 L121 91 Q137 78 170 78 L247 78 Q276 79 298 111 L347 140 L365 174 L359 199 L327 202 Q322 166 295 166 Q268 166 263 202 L125 202 Q120 166 93 166 Q66 166 61 202 L40 198Z"/>';
+   glass='<path d="M105 129 L139 91 Q150 86 172 86 L202 86 L202 129Z M213 86 L245 86 Q267 91 286 129 L213 129Z"/>';
+   details='<path d="M202 86 L202 158 M213 86 L213 158 M50 151 L348 151 L126 164 L263 164"/>';
+  }
+  details+='<circle cx="85" cy="184" r="28"/><circle cx="85" cy="184" r="13"/><circle cx="300" cy="184" r="28"/><circle cx="300" cy="184" r="13"/>';
  }else{
- body=`<path d="M60 178 L80 135 L112 115 L145 78 Q158 65 190 66 L270 82 L330 125 L350 170 L330 205 L95 210Z"/>`;
- glass=`<path d="M125 119 L155 82 Q166 75 190 78 L235 91 L230 133 L115 145Z M245 95 L267 101 L310 132 L245 137Z"/>`;
- details=`<path d="M80 145 L135 150 L128 177 L72 180Z M315 148 L343 157 L338 180 L300 176Z M130 164 L270 166 L290 190 L110 190Z"/><circle cx="118" cy="194" r="24"/><circle cx="118" cy="194" r="11"/><circle cx="300" cy="190" r="24"/><circle cx="300" cy="190" r="11"/><path d="M155 78 L270 82 M230 91 L230 155"/>`;
+  if(e||f){
+   body='<path d="M40 190 L58 148 L102 125 L151 82 Q167 67 202 68 L277 91 L339 133 L360 178 L344 216 L94 221Z"/>';
+   glass='<path d="M126 127 L161 88 Q173 79 201 82 L242 96 L232 143 L113 151Z M252 100 L276 108 L319 143 L247 148Z"/>';
+   details='<path d="M65 151 L127 151 L117 181 L56 181Z M312 151 L346 160 L337 184 L292 179Z M145 164 L270 164 L294 192 L119 193Z"/>';
+  }else if(s){
+   body='<path d="M38 190 L56 145 L102 122 L145 83 Q161 70 197 72 L282 94 L341 137 L361 180 L343 219 L91 222Z"/>';
+   glass='<path d="M121 126 L155 88 Q168 80 197 84 L240 98 L231 146 L108 151Z M250 102 L278 111 L321 146 L246 150Z"/>';
+   details='<path d="M58 151 L125 151 L116 183 L52 184Z M316 153 L350 163 L339 187 L295 181Z M144 164 L271 166 L293 194 L118 194Z M161 78 L279 94"/>';
+  }else{
+   body='<path d="M55 194 L69 151 L111 128 L145 91 Q159 78 190 79 L267 98 L326 139 L346 181 L331 217 L100 221Z"/>';
+   glass='<path d="M126 132 L157 96 Q169 89 191 91 L230 103 L223 148 L113 154Z M241 107 L265 115 L308 149 L238 153Z"/>';
+   details='<path d="M72 157 L130 157 L121 186 L65 187Z M305 157 L337 168 L326 190 L284 183Z M140 167 L260 168 L281 194 L118 194Z"/>';
+  }
+  details+='<circle cx="119" cy="199" r="25"/><circle cx="119" cy="199" r="11"/><circle cx="302" cy="195" r="25"/><circle cx="302" cy="195" r="11"/>';
  }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Szkic samochodu"><g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${body}<g fill="#fff">${glass}</g>${details}</g></svg>`;
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="'+brand+' '+model+' '+view+'"><g fill="white" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">'+body+'<g>'+glass+'</g><g fill="none">'+details+'</g></g></svg>';
 }
 function drawCarCatalog(){
  const q=$('carSearch').value.trim().toLocaleLowerCase();const view=$('carView').value;const grid=$('carGrid');grid.innerHTML='';
  const filtered=carLibrary.filter(([brand,model,v])=>(!q||(brand+' '+model).toLocaleLowerCase().includes(q))&&(view==='all'||view===v));
  grid.dataset.empty=currentLanguage==='pl'?'Brak pasujących rysunków.':currentLanguage==='de'?'Keine passenden Zeichnungen.':currentLanguage==='es'?'No hay dibujos coincidentes.':currentLanguage==='fr'?'Aucun dessin correspondant.':'No matching drawings.';
- filtered.forEach(([brand,model,v],i)=>{const card=document.createElement('button');card.type='button';card.className='car-card';card.innerHTML=carDrawing(v, i)+`<span>${brand} ${model} · ${viewNames[v]}</span>`;card.addEventListener('click',async()=>{const blob=new Blob([carDrawing(v,i)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{overlay.src=url;if(overlay.decode)await overlay.decode();if(currentImageUrl)URL.revokeObjectURL(currentImageUrl);currentImageUrl=url;overlay.hidden=false;$('empty').hidden=true;state.x=state.y=0;state.zoom=1;state.rotation=0;flipX=1;render();status((currentLanguage==='pl'?'Wybrano rysunek: ': 'Selected drawing: ')+brand+' '+model)}catch(e){URL.revokeObjectURL(url);status('Nie udało się otworzyć rysunku')}});grid.appendChild(card)});
+ filtered.forEach(([brand,model,v],i)=>{const card=document.createElement('button');card.type='button';card.className='car-card';card.innerHTML=carDrawing(v, i, brand, model)+`<span>${brand} ${model} · ${viewNames[v]}</span>`;card.addEventListener('click',async()=>{const blob=new Blob([carDrawing(v,i,brand,model)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{overlay.src=url;if(overlay.decode)await overlay.decode();if(currentImageUrl)URL.revokeObjectURL(currentImageUrl);currentImageUrl=url;overlay.hidden=false;$('empty').hidden=true;state.x=state.y=0;state.zoom=1;state.rotation=0;flipX=1;render();status((currentLanguage==='pl'?'Wybrano rysunek: ': 'Selected drawing: ')+brand+' '+model)}catch(e){URL.revokeObjectURL(url);status('Nie udało się otworzyć rysunku')}});grid.appendChild(card)});
 }
 function applyCarLibraryLanguage(){const lib={pl:['Biblioteka rysunków samochodów','Szukaj marki lub modelu…','Wszystkie ujęcia','Przód','Tył','Bok','3/4','Wybierz rysunek, aby nałożyć go na podgląd aparatu. Możesz wyszukiwać po marce lub modelu.'],en:['Car drawing library','Search make or model…','All views','Front','Rear','Side','3/4','Choose a drawing to place it over the camera preview. Search by make or model.'],de:['Auto-Zeichenbibliothek','Marke oder Modell suchen…','Alle Ansichten','Vorne','Hinten','Seite','3/4','Wähle eine Zeichnung für die Kameraansicht. Suche nach Marke oder Modell.'],es:['Biblioteca de dibujos de coches','Buscar marca o modelo…','Todas las vistas','Delante','Detrás','Lateral','3/4','Elige un dibujo para superponerlo a la cámara. Busca por marca o modelo.'],fr:['Bibliothèque de dessins de voitures','Rechercher une marque ou un modèle…','Toutes les vues','Avant','Arrière','Côté','3/4','Choisissez un dessin à superposer à la caméra. Recherchez par marque ou modèle.']}[currentLanguage];$('carTitle').textContent=lib[0];$('carSearch').placeholder=lib[1];$('carHint').textContent=lib[7];$('carView').innerHTML=lib.slice(2,7).map((v,i)=>`<option value=\"${['all','front','rear','side','three'][i]}\">${v}</option>`).join('');viewNames={front:lib[3],rear:lib[4],side:lib[5],three:lib[6]};drawCarCatalog();}
 $('carSearch').addEventListener('input',drawCarCatalog);$('carView').addEventListener('change',drawCarCatalog);applyCarLibraryLanguage();
