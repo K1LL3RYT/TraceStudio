@@ -29,7 +29,7 @@ document.querySelector('[data-i18n="tagline"]').textContent=d.tagline;
 $('empty').innerHTML=d.empty;
 $('fullscreenExit').textContent=d.closeFullscreen;
 $('status').textContent=d.ready;
-$('imageFile').previousElementSibling.textContent=d.chooseImage;
+document.querySelector('label[for="imageFile"]').textContent=d.chooseImage;
 $('clearImage').textContent=d.removeImage;
 const rows=document.querySelectorAll('.panel label.row span:first-child');
 [d.opacity,d.zoom,d.rotation].forEach((v,i)=>{if(rows[i])rows[i].textContent=v});
