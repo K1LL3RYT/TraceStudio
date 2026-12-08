@@ -64,10 +64,12 @@ public class MainActivity extends Activity {
                 if(torchCameraId==null)return false;cameraManager.setTorchMode(torchCameraId,enabled);torchOn=enabled;return true;
             }catch(CameraAccessException|SecurityException e){return false;}
         }
-        @JavascriptInterface public void setFullscreen(boolean enabled){runOnUiThread(()->{immersive=enabled;int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE;if(enabled)flags|=View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;getWindow().getDecorView().setSystemUiVisibility(flags);});}
+        @JavascriptInterface public void setFullscreen(boolean enabled){runOnUiThread(()->applyImmersiveMode(enabled));}
         @JavascriptInterface public boolean isFullscreen(){return immersive;}
     }
     @Override protected void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);if(code==FILE_PICKER&&fileCallback!=null){Uri[] uris=WebChromeClient.FileChooserParams.parseResult(result,data);fileCallback.onReceiveValue(uris);fileCallback=null;}}
-    @Override public void onBackPressed(){if(immersive){new AndroidBridge().setFullscreen(false);return;}if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
+    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus&&immersive)applyImmersiveMode(true);}
+    private void applyImmersiveMode(boolean enabled){immersive=enabled;int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE;if(enabled)flags|=View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;getWindow().getDecorView().setSystemUiVisibility(flags);}
+    @Override public void onBackPressed(){if(immersive){applyImmersiveMode(false);if(web!=null)web.evaluateJavascript("window.setFullscreenMode&&window.setFullscreenMode(false)",null);return;}if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(pendingWebPermission!=null)pendingWebPermission.deny();if(fileCallback!=null)fileCallback.onReceiveValue(null);try{if(torchOn&&torchCameraId!=null)cameraManager.setTorchMode(torchCameraId,false);}catch(Exception ignored){}if(web!=null)web.destroy();super.onDestroy();}
 }
